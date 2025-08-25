@@ -4,25 +4,20 @@ const router = express.Router();
 const User = require("../models/User");
 
 router.post("/register", async (req, res) => {
-    const { name, email, password, age } = req.body;
-
-
+    try {
+        const { name, email, password, age } = req.body;
 
         const existingUser = await User.findOne({ email });
-        if (existingUser) {
-            return res.status(400).json({ msg: "User already exists" });
-        }
+        if (existingUser) return res.status(400).json({ msg: "User already exists" });
 
         const hashedPassword = await bcrypt.hash(password, 10);
-        const newUser = await User.create({
-            name,
-            email,
-            password: hashedPassword,
-            age
-        });
-
+        const newUser = await User.create({ name, email, password: hashedPassword, age });
 
         res.json({ msg: "User registered successfully", user: newUser });
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ msg: "Server error" });
+    }
 });
 
 router.post("/login", async (req, res) => {
